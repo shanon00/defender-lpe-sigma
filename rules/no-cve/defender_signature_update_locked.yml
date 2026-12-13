@@ -1,0 +1,37 @@
+title: Defender Signature Updates Failing On File Lock (UnDefend / BigDiskBuster)
+id: 7a3f9c26-0e18-4d75-b4c2-96e5d1f7083a
+status: experimental
+description: >
+  Detects Defender signature-update failures caused by sharing/lock violations in
+  the Defender operational log. UnDefend opens the WinDefend service, resolves
+  SignatureLocation and the Definition Updates directory, then holds exclusive
+  handles on engine, signature and MRT files; BigDiskBuster additionally consumes
+  free space so updates cannot stage. Defender stays nominally enabled.
+  Correlate on host: three or more events in one update cycle plus an unsigned
+  process holding handles under ProgramData\\Microsoft\\Windows Defender.
+references:
+  - https://git.projectnightcrawler.dev/NightmareEclipse/UnDefend
+  - https://git.projectnightcrawler.dev/NightmareEclipse/BigDiskBuster
+author: 洛琪希
+date: 2026-12-13
+tags:
+  - attack.t1562.001
+logsource:
+  product: windows
+  service: windefend
+detection:
+  selection:
+    EventID: 2001
+    'Error Code|contains':
+      - '0x80070020'
+      - '0x80070021'
+      - '0x80070005'
+      - '0x80070490'
+  condition: selection
+fields:
+  - 'Error Code'
+  - 'Error Description'
+  - 'Product Name'
+falsepositives:
+  - Concurrent update and scan on loaded endpoints, transient AV interference from third-party security products
+level: medium

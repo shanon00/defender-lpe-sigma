@@ -1,0 +1,43 @@
+title: Broad Process Access To Defender Engine From User-Writable Path
+id: 4d8c1b73-95e2-4a0f-8c61-3b7e5f92a0c6
+status: experimental
+description: >
+  Detects a process outside System32/Defender directories requesting full or
+  memory-manipulating access to MsMpEng.exe. The RoguePlanet family drives
+  Defender through its own interfaces (MpClient.dll exports, WinDefend RPC,
+  cloud-filter placeholders) and touches the engine process from a staged helper.
+  This is the cheapest writer-agnostic signal that survives renaming.
+references:
+  - https://git.projectnightcrawler.dev/NightmareEclipse/RoguePlanet
+  - https://git.projectnightcrawler.dev/NightmareEclipse/ShieldCrash
+author: 洛琪希
+date: 2026-12-13
+tags:
+  - attack.t1562.001
+logsource:
+  category: process_access
+  product: windows
+detection:
+  selection_target:
+    TargetImage|endswith: '\\MsMpEng.exe'
+  selection_rights:
+    GrantedAccess|contains:
+      - '0x1FFFFF'
+      - '0x1F0FFF'
+      - '0x1410'
+      - '0x1010'
+  filter_system:
+    SourceImage|startswith:
+      - 'C:\\Windows\\System32\\'
+      - 'C:\\Windows\\SysWOW64\\'
+      - 'C:\\Program Files\\Windows Defender\\'
+      - 'C:\\ProgramData\\Microsoft\\Windows Defender\\'
+  condition: selection_target and selection_rights and not filter_system
+fields:
+  - SourceImage
+  - TargetImage
+  - GrantedAccess
+  - CallTrace
+falsepositives:
+  - EDR/AV self-protection probes, backup agents, incident-response tooling (baseline per fleet)
+level: medium

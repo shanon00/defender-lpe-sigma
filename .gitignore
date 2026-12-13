@@ -1,0 +1,4 @@
+*.p7b
+*.der
+eicar_com.zip
+__pycache__/

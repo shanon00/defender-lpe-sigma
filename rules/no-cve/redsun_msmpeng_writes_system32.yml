@@ -1,0 +1,38 @@
+title: RedSun - Defender Engine Writes PE File Into System32
+id: 5b17e0d4-9c63-4a8f-b2d1-0e4f7a39c885
+status: experimental
+description: >
+  Detects MsMpEng.exe creating or overwriting an executable under
+  C:\\Windows\\System32. RedSun registers a cloud-filter sync root and lets
+  Defender "restore" a flagged placeholder back to its original location, which
+  the PoC points at a protected system binary (TieringEngineService.exe). Defender
+  platform and signature data land in ProgramData, not System32.
+references:
+  - https://git.projectnightcrawler.dev/NightmareEclipse/RedSun
+author: 洛琪希
+date: 2026-12-13
+tags:
+  - attack.t1562.001
+  - attack.privilege-escalation
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection_image:
+    Image|endswith:
+      - '\\MsMpEng.exe'
+      - '\\MpDefenderCoreService.exe'
+  selection_target:
+    TargetFilename|startswith: 'C:\\Windows\\System32\\'
+    TargetFilename|endswith:
+      - '.exe'
+      - '.dll'
+      - '.sys'
+  condition: selection_image and selection_target
+fields:
+  - Image
+  - TargetFilename
+  - User
+falsepositives:
+  - Defender servicing operations with unusual install paths (validate against the update window)
+level: high

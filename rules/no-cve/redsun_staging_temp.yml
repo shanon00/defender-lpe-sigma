@@ -1,0 +1,26 @@
+title: RedSun - Staging Directory %TEMP%\\RS-<guid>
+id: 7c1d4f82-93b0-4e6a-8d25-40f9c7e1b5a8
+status: experimental
+description: >
+  Detects the RedSun working directory %TEMP%\\RS-<guid>. The PoC registers a
+  cloud-filter sync root there and creates the placeholder it later has Defender
+  rewrite over a system binary. Constant taken from source; renameable.
+references:
+  - https://git.projectnightcrawler.dev/NightmareEclipse/RedSun
+author: 洛琪希
+date: 2026-12-13
+tags:
+  - attack.t1074.001
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection:
+    TargetFilename|contains: '\\AppData\\Local\\Temp\\RS-'
+  condition: selection
+fields:
+  - Image
+  - TargetFilename
+falsepositives:
+  - Unlikely
+level: medium
